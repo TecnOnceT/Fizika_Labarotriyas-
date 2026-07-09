@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fizika - Çevrə üzrə Hərəkət Simulyasiyası</title>
+    <title>Müasir Fizika Laboratoriyası: Çevrə üzrə Hərəkət</title>
     <style>
         :root {
             --bg-main: #f8fafc;
@@ -11,8 +11,10 @@
             --text-main: #0f172a;
             --text-muted: #64748b;
             --primary: #2563eb;
+            --primary-light: #eff6ff;
             --v-color: #10b981;
             --a-color: #3b82f6;
+            --disk2-color: #f59e0b;
         }
 
         body {
@@ -20,47 +22,45 @@
             background: var(--bg-main);
             color: var(--text-main);
             margin: 0;
-            padding: 20px;
+            padding: 24px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            min-height: 100vh;
         }
 
-        h2 {
-            margin-bottom: 24px;
-            color: var(--text-main);
-            font-size: 1.8rem;
-            font-weight: 700;
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
         }
 
-        .main-container {
-            display: flex;
-            gap: 30px;
-            max-width: 1000px;
+        .header h2 {
+            margin: 0 0 8px 0;
+            font-size: 2rem;
+            font-weight: 800;
+            color: #1e293b;
+        }
+
+        .header p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .lab-container {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 24px;
+            max-width: 1200px;
             width: 100%;
-            justify-content: center;
-            flex-wrap: wrap;
         }
 
-        .canvas-container {
-            background: var(--bg-card);
-            border-radius: 24px;
-            padding: 24px;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        @media (max-width: 1024px) {
+            .lab-container {
+                grid-template-columns: 1fr;
+            }
         }
 
-        canvas {
-            background: #fafafa;
-            border-radius: 16px;
-            border: 1px solid #e2e8f0;
-        }
-
-        .sidebar {
-            width: 360px;
+        .canvas-section {
             display: flex;
             flex-direction: column;
             gap: 20px;
@@ -68,13 +68,61 @@
 
         .card {
             background: var(--bg-card);
-            padding: 20px;
-            border-radius: 20px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            padding: 24px;
+            border-radius: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+            border: 1px solid #f1f5f9;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            background: #fafafa;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 8px;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 12px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 10px 4px;
+            border: none;
+            background: transparent;
+            border-radius: 9px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            transition: all 0.2s;
+        }
+
+        .mode-btn.active {
+            background: var(--bg-card);
+            color: var(--primary);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
         }
 
         .control-group {
-            margin-bottom: 18px;
+            margin-bottom: 20px;
         }
 
         .control-group:last-child {
@@ -85,16 +133,17 @@
             display: flex;
             justify-content: space-between;
             font-weight: 600;
+            font-size: 0.9rem;
             margin-bottom: 8px;
-            font-size: 0.95rem;
         }
 
-        .val-badge {
-            background: #eff6ff;
+        .badge {
+            background: var(--primary-light);
             color: var(--primary);
             padding: 2px 8px;
             border-radius: 6px;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
+            font-weight: 700;
         }
 
         input[type="range"] {
@@ -116,15 +165,16 @@
             transition: transform 0.1s;
         }
 
-        input[type="range"]::-webkit-slider-thumb:hover {
-            transform: scale(1.2);
-        }
-
-        .formula {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            margin: 6px 0 0 0;
-            font-style: italic;
+        .formula-box {
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            font-size: 0.85rem;
+            color: #475569;
+            font-family: monospace;
+            margin-top: 10px;
+            text-align: center;
         }
 
         .stats-grid {
@@ -135,223 +185,341 @@
 
         .stat-box {
             background: #f8fafc;
-            padding: 12px;
-            border-radius: 12px;
-            border: 1px solid #f1f5f9;
-        }
-
-        .stat-label {
-            font-size: 0.75rem;
+            padding: 14px;
+            border-radius: 14px;
+            border-left: 4px solid #cbd5e1;
+            font-size: 0.8rem;
             color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
         }
 
-        .stat-value {
-            font-size: 1.1rem;
+        .stat-val {
+            font-size: 1.15rem;
             font-weight: 700;
             margin-top: 4px;
+            color: var(--text-main);
         }
 
         .btn {
             width: 100%;
-            padding: 12px;
-            border: none;
-            border-radius: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
+            padding: 14px;
             background: var(--primary);
             color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2);
         }
 
         .btn:hover {
-            opacity: 0.9;
+            opacity: 0.95;
             transform: translateY(-1px);
         }
 
         .btn.paused {
             background: #64748b;
+            box-shadow: none;
+        }
+
+        .graph-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
         }
     </style>
 </head>
 <body>
 
-    <h2>Çevrə Üzrə Bərabərsürətli Hərəkət</h2>
+    <div class="header">
+        <h2>Çevrə Üzrə Kinematika Laboratoriyası</h2>
+        <p>Müasir mexaniki ötürücülər və harmonik rəqslərin analizi</p>
+    </div>
 
-    <div class="main-container">
-        <div class="canvas-container">
-            <canvas id="circleCanvas" width="450" height="450"></canvas>
+    <div class="lab-container">
+        
+        <div class="canvas-section">
+            <div class="card">
+                <div class="canvas-wrapper">
+                    <canvas id="mainCanvas" width="650" height="380"></canvas>
+                </div>
+            </div>
+            
+            <div class="card" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <div class="graph-title">
+                        <span>Sürət proyeksiyası v_x(t)</span>
+                        <span style="color: var(--v-color);" id="vMaxLabel">v_max: 0.00 m/s</span>
+                    </div>
+                    <div class="canvas-wrapper"><canvas id="vGraphCanvas" width="300" height="120"></canvas></div>
+                </div>
+                <div>
+                    <div class="graph-title">
+                        <span>Təcil proyeksiyası a_x(t)</span>
+                        <span style="color: var(--a-color);" id="aMaxLabel">a_max: 0.00 m/s²</span>
+                    </div>
+                    <div class="canvas-wrapper"><canvas id="aGraphCanvas" width="300" height="120"></canvas></div>
+                </div>
+            </div>
         </div>
 
         <div class="sidebar">
-            <div class="card">
-                <div class="stats-grid">
-                    <div class="stat-box" style="border-left: 4px solid var(--v-color);">
-                        <div class="stat-label">Xətti Sürət (v)</div>
-                        <div class="stat-value" id="vStat">0.00 m/s</div>
-                    </div>
-                    <div class="stat-box" style="border-left: 4px solid var(--a-color);">
-                        <div class="stat-label">Mərkəzəqaçma Təcili (a)</div>
-                        <div class="stat-value" id="aStat">0.00 m/s²</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="stat-label">Bucaq Sürəti (ω)</div>
-                        <div class="stat-value" id="wStat">0.00 rad/s</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="stat-label">Period (T)</div>
-                        <div class="stat-value" id="tStat">0.00 s</div>
-                    </div>
+            <div class="card" style="padding: 16px;">
+                <label style="margin-bottom: 10px;">Eksperiment Rejimi</label>
+                <div class="mode-selector">
+                    <button class="mode-btn active" onclick="setMode('single', this)">Tək Çevrə</button>
+                    <button class="mode-btn" onclick="setMode('belt', this)">Qayışlı</button>
+                    <button class="mode-btn" onclick="setMode('concentric', this)">İç-içə Disk</button>
                 </div>
             </div>
 
             <div class="card">
                 <div class="control-group">
-                    <label>Radius (r) <span class="val-badge" id="rVal">1.00 m</span></label>
-                    <input type="range" id="radiusInput" min="40" max="180" value="110">
-                    <p class="formula">Trayektoriya radiusu</p>
+                    <label>Əsas Disk Radius (r₁) <span class="badge" id="r1Val">0.90 m</span></label>
+                    <input type="range" id="r1Input" min="40" max="130" value="90">
                 </div>
                 
-                <div class="control-group">
-                    <label>Tezlik (n) <span class="val-badge" id="nVal">1.0 Hz</span></label>
-                    <input type="range" id="freqInput" min="0.2" max="4" step="0.1" value="1">
-                    <p class="formula">v = 2πrn | a = ω²r</p>
+                <div class="control-group" id="disk2Control" style="display:none;">
+                    <label>İkinci Disk Radius (r₂) <span class="badge" id="r2Val">0.60 m</span></label>
+                    <input type="range" id="r2Input" min="40" max="130" value="60">
                 </div>
 
-                <button class="btn" id="playPauseBtn">Durdur</button>
+                <div class="control-group">
+                    <label>Tezlik (n₁) <span class="badge" id="n1Val">0.8 Hz</span></label>
+                    <input type="range" id="n1Input" min="0.2" max="3" step="0.1" value="0.8">
+                </div>
+
+                <div class="formula-box" id="formulaDisplay">v = 2πr₁n₁ | a = ω²r₁</div>
             </div>
+
+            <div class="card">
+                <div class="stats-grid">
+                    <div class="stat-box" style="border-color: var(--v-color);">
+                        <div>Disk 1 Sürət (v₁)</div>
+                        <div class="stat-val" id="v1Stat">0.00 m/s</div>
+                    </div>
+                    <div class="stat-box" style="border-color: var(--a-color);">
+                        <div>Disk 1 Təcil (a₁)</div>
+                        <div class="stat-val" id="a1Stat">0.00 m/s²</div>
+                    </div>
+                    <div class="stat-box" style="border-color: var(--disk2-color);">
+                        <div>Ümumi Dövr Sayı</div>
+                        <div class="stat-val" id="revStat">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div>Bucaq Sürəti (ω₁)</div>
+                        <div class="stat-val" id="w1Stat">0.00 rad/s</div>
+                    </div>
+                </div>
+
+                <div id="disk2Stats" style="display:none; margin-top:14px; padding-top:14px; border-top:1px dashed #e2e8f0;" class="stats-grid">
+                    <div class="stat-box" style="border-color: #f59e0b;">
+                        <div>Disk 2 Sürət (v₂)</div>
+                        <div class="stat-val" id="v2Stat">0.00 m/s</div>
+                    </div>
+                    <div class="stat-box" style="border-color: #84cc16;">
+                        <div>Disk 2 Tezlik (n₂)</div>
+                        <div class="stat-val" id="n2Stat">0.00 Hz</div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn" id="pauseBtn" onclick="togglePlay()">Durdur</button>
         </div>
     </div>
 
 <script>
-    const canvas = document.getElementById('circleCanvas');
+    const canvas = document.getElementById('mainCanvas');
     const ctx = canvas.getContext('2d');
-    
-    let angle = 0;
-    let r = 110;
-    let n = 1; 
-    let isRunning = true;
+    const vCanvas = document.getElementById('vGraphCanvas');
+    const vCtx = vCanvas.getContext('2d');
+    const aCanvas = document.getElementById('aGraphCanvas');
+    const aCtx = aCanvas.getContext('2d');
 
-    // Ox çəkmək üçün köməkçi funksiya (Vektörlər üçün)
-    function drawArrow(fromx, fromy, tox, toy, color, lineWidth = 2) {
-        const headlen = 10; // Oxun başlığının ölçüsü
-        const dx = tox - fromx;
-        const dy = toy - fromy;
-        const angle = Math.atan2(dy, dx);
+    let mode = 'single'; 
+    let isRunning = true;
+    
+    let angle1 = 0;
+    let angle2 = 0;
+    let r1 = 90;
+    let r2 = 60;
+    let n1 = 0.8;
+    let totalRevolutions = 0;
+
+    let graphData = [];
+
+    function setMode(newMode, btn) {
+        mode = newMode;
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
         
-        ctx.beginPath();
-        ctx.moveTo(fromx, fromy);
-        ctx.lineTo(tox, toy);
-        ctx.strokeStyle = color;
-        ctx.lineWidth = lineWidth;
-        ctx.stroke();
+        document.getElementById('disk2Control').style.display = mode !== 'single' ? 'block' : 'none';
+        document.getElementById('disk2Stats').style.display = mode !== 'single' ? 'grid' : 'none';
         
-        ctx.beginPath();
-        ctx.moveTo(tox, toy);
-        ctx.lineTo(tox - headlen * Math.cos(angle - Math.PI / 6), toy - headlen * Math.sin(angle - Math.PI / 6));
-        ctx.lineTo(tox - headlen * Math.cos(angle + Math.PI / 6), toy - headlen * Math.sin(angle + Math.PI / 6));
-        ctx.fillStyle = color;
-        ctx.fill();
+        const fDisplay = document.getElementById('formulaDisplay');
+        if(mode === 'single') fDisplay.innerText = "v = 2πr₁n₁ | a = ω²r₁";
+        if(mode === 'belt') fDisplay.innerText = "v₁ = v₂ | n₁r₁ = n₂r₂";
+        if(mode === 'concentric') fDisplay.innerText = "ω₁ = ω₂ | v₁/r₁ = v₂/r₂";
+
+        totalRevolutions = 0;
+        graphData = [];
     }
 
-    function draw() {
+    function togglePlay() { 
+        isRunning = !isRunning; 
+        const btn = document.getElementById('pauseBtn');
+        if(isRunning) { btn.innerText = "⏸"; btn.classList.remove('paused'); }
+        else { btn.innerText = "▶️"; btn.classList.add('paused'); }
+    }
+
+    function drawArrow(c, fX, fY, tX, tY, color, label) {
+        const head = 9;
+        const angle = Math.atan2(tY - fY, tX - fX);
+        c.beginPath(); c.moveTo(fX, fY); c.lineTo(tX, tY);
+        c.strokeStyle = color; c.lineWidth = 2.5; c.stroke();
+        c.beginPath(); c.moveTo(tX, tY);
+        c.lineTo(tX - head * Math.cos(angle - Math.PI/6), tY - head * Math.sin(angle - Math.PI/6));
+        c.lineTo(tX - head * Math.cos(angle + Math.PI/6), tY - head * Math.sin(angle + Math.PI/6));
+        c.fillStyle = color; c.fill();
+
+        if (label) {
+            c.font = "bold 13px system-ui";
+            c.fillStyle = color;
+            c.fillText(label, tX + Math.cos(angle)*10 - 4, tY + Math.sin(angle)*10 + 4);
+        }
+    }
+
+    function updateAndDraw() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         
-        const centerX = canvas.width / 2;
-        const centerY = canvas.height / 2;
+        let r1M = r1 / 100;
+        let r2M = r2 / 100;
+        let w1 = 2 * Math.PI * n1;
+        let v1 = w1 * r1M;
+        let a1 = w1 * w1 * r1M;
+        
+        let n2 = n1, w2 = w1, v2 = v1, a2 = a1;
 
-        // Çevrə mərkəzindəki nöqtə
-        ctx.beginPath();
-        ctx.arc(centerX, centerY, 4, 0, Math.PI * 2);
-        ctx.fillStyle = '#94a3b8';
-        ctx.fill();
-
-        // Trayektoriya (Çevrə)
-        ctx.beginPath();
-        ctx.arc(centerX, centerY, r, 0, Math.PI * 2);
-        ctx.strokeStyle = '#e2e8f0';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([4, 4]); // Kəsik-kəsik xətlər daha peşəkar göstərir
-        ctx.stroke();
-        ctx.setLineDash([]); // Digər xətlər düz qalsın
-
-        // Cismin mövqeyi koordinatları
-        let x = centerX + r * Math.cos(angle);
-        let y = centerY + r * Math.sin(angle);
-
-        // Hesablamalar (Metrik sistemə uyğunlaşdırma: r/100 metr kimi götürülür)
-        let rMetr = r / 100;
-        let v = 2 * Math.PI * rMetr * n;
-        let a = (v * v) / rMetr;
-        let omega = 2 * Math.PI * n;
-        let T = 1 / n;
-
-        // Canlı göstəriciləri yenilə
-        document.getElementById('vStat').innerText = `${v.toFixed(2)} m/s`;
-        document.getElementById('aStat').innerText = `${a.toFixed(2)} m/s²`;
-        document.getElementById('wStat').innerText = `${omega.toFixed(2)} rad/s`;
-        document.getElementById('tStat').innerText = `${T.toFixed(2)} s`;
-
-        // Xətti Sürət Vektoru (v) - Toxunan istiqamətdə (Yaşıl)
-        let vLength = 50 + (v * 5); // Görünüş xatirinə miqyaslama
-        let vx = x - vLength * Math.sin(angle);
-        let vy = y + vLength * Math.cos(angle);
-        drawArrow(x, y, vx, vy, '#10b981', 3);
-        ctx.font = 'bold 14px sans-serif';
-        ctx.fillStyle = '#10b981';
-        ctx.fillText("v", vx - 5, vy - 10);
-
-        // Mərkəzəqaçma Təcili Vektoru (a) - Mərkəzə doğru (Göy)
-        let ax = x - (x - centerX) * 0.6;
-        let ay = y - (y - centerY) * 0.6;
-        drawArrow(x, y, ax, ay, '#3b82f6', 3);
-        ctx.fillStyle = '#3b82f6';
-        ctx.fillText("a", ax - 15, ay + 15);
-
-        // Cismin özü (Maddi nöqtə - Qırmızı)
-        ctx.beginPath();
-        ctx.arc(x, y, 12, 0, Math.PI * 2);
-        ctx.fillStyle = '#ef4444';
-        ctx.shadowColor = 'rgba(239, 68, 68, 0.4)';
-        ctx.shadowBlur = 10;
-        ctx.fill();
-        ctx.shadowBlur = 0; // Digər elementlərə kölgə düşməsin
-
-        // Əgər simulyasiya aktivdirsə bucağı artır
-        if (isRunning) {
-            // Real zamana uyğun dönmə sürəti (60 FPS üçün təxmini hesablama)
-            angle += (2 * Math.PI * n) / 60;
+        if (mode === 'belt') {
+            v2 = v1;
+            w2 = v2 / r2M;
+            n2 = w2 / (2 * Math.PI);
+            a2 = w2 * w2 * r2M;
+        } else if (mode === 'concentric') {
+            w2 = w1; n2 = n1;
+            v2 = w2 * r2M;
+            a2 = w2 * w2 * r2M;
         }
 
-        requestAnimationFrame(draw);
+        document.getElementById('v1Stat').innerText = `${v1.toFixed(2)} m/s`;
+        document.getElementById('a1Stat').innerText = `${a1.toFixed(2)} m/s²`;
+        document.getElementById('w1Stat').innerText = `${w1.toFixed(2)} rad/s`;
+        document.getElementById('revStat').innerText = Math.floor(totalRevolutions);
+        document.getElementById('vMaxLabel').innerText = `v_max: ${v1.toFixed(2)} m/s`;
+        document.getElementById('aMaxLabel').innerText = `a_max: ${a1.toFixed(2)} m/s²`;
+
+        if(mode !== 'single') {
+            document.getElementById('v2Stat').innerText = `${v2.toFixed(2)} m/s`;
+            document.getElementById('n2Stat').innerText = `${n2.toFixed(1)} Hz`;
+        }
+
+        let cx1 = canvas.width / 2, cy1 = canvas.height / 2;
+        let cx2 = cx1, cy2 = cy1;
+
+        if (mode === 'belt') {
+            cx1 = canvas.width / 2 - 130; cx2 = canvas.width / 2 + 130;
+            ctx.beginPath();
+            ctx.moveTo(cx1, cy1 - r1); ctx.lineTo(cx2, cy2 - r2);
+            ctx.moveTo(cx1, cy1 + r1); ctx.lineTo(cx2, cy2 + r2);
+            ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3; ctx.stroke();
+        }
+
+        // Disk 1 Çizimi
+        ctx.beginPath(); ctx.arc(cx1, cy1, r1, 0, Math.PI*2);
+        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2; ctx.stroke();
+        
+        // Disk 2 Çizimi
+        if (mode !== 'single') {
+            ctx.beginPath(); ctx.arc(cx2, cy2, r2, 0, Math.PI*2);
+            ctx.strokeStyle = mode === 'concentric' ? 'rgba(245, 158, 11, 0.4)' : '#e2e8f0';
+            ctx.lineWidth = 2; ctx.stroke();
+        }
+
+        // Nöqtə 1 Vektorları
+        let x1 = cx1 + r1 * Math.cos(angle1);
+        let y1 = cy1 + r1 * Math.sin(angle1);
+        ctx.beginPath(); ctx.arc(x1, y1, 8, 0, Math.PI*2); ctx.fillStyle = '#ef4444'; ctx.fill();
+        drawArrow(ctx, x1, y1, x1 - 45 * Math.sin(angle1), y1 + 45 * Math.cos(angle1), '#10b981', 'v₁'); 
+        drawArrow(ctx, x1, y1, x1 - (x1-cx1)*0.5, y1 - (y1-cy1)*0.5, '#3b82f6', 'a₁'); 
+
+        // Nöqtə 2 Vektorları
+        if (mode !== 'single') {
+            let x2 = cx2 + r2 * Math.cos(angle2);
+            let y2 = cy2 + r2 * Math.sin(angle2);
+            ctx.beginPath(); ctx.arc(x2, y2, 8, 0, Math.PI*2); ctx.fillStyle = '#f59e0b'; ctx.fill();
+            drawArrow(ctx, x2, y2, x2 - 35 * Math.sin(angle2), y2 + 35 * Math.cos(angle2), '#d97706', 'v₂');
+        }
+
+        if (isRunning) {
+            angle1 += (w1) / 60;
+            angle2 += (w2) / 60;
+            totalRevolutions += n1 / 60;
+
+            graphData.push({ vx: -v1 * Math.sin(angle1), ax: -a1 * Math.cos(angle1) });
+            if (graphData.length > vCanvas.width) graphData.shift();
+        }
+
+        drawSubGraphs();
+        requestAnimationFrame(updateAndDraw);
     }
 
-    // Event Listeners (Giriş elementlərinin idarəsi)
-    document.getElementById('radiusInput').oninput = (e) => {
-        r = parseInt(e.target.value);
-        document.getElementById('rVal').innerText = `${(r/100).toFixed(2)} m`;
-    };
+    function drawSubGraphs() {
+        vCtx.clearRect(0, 0, vCanvas.width, vCanvas.height);
+        aCtx.clearRect(0, 0, aCanvas.width, aCanvas.height);
+        
+        // Oxlar
+        [vCtx, aCtx].forEach(g => {
+            g.beginPath(); g.moveTo(0, g.canvas.height/2); g.lineTo(g.canvas.width, g.canvas.height/2);
+            g.strokeStyle = '#e2e8f0'; g.setLineDash([2, 2]); g.stroke(); g.setLineDash([]);
+        });
 
-    document.getElementById('freqInput').oninput = (e) => {
-        n = parseFloat(e.target.value);
-        document.getElementById('nVal').innerText = `${n.toFixed(1)} Hz`;
-    };
+        if (graphData.length === 0) return;
 
-    const playPauseBtn = document.getElementById('playPauseBtn');
-    playPauseBtn.onclick = () => {
-        isRunning = !isRunning;
-        if (isRunning) {
-            playPauseBtn.innerText = "Durdur";
-            playPauseBtn.classList.remove('paused');
-        } else {
-            playPauseBtn.innerText = "Başlat";
-            playPauseBtn.classList.add('paused');
+        // Sürət Qrafiki (Sinusoid)
+        vCtx.beginPath();
+        for (let i = 0; i < graphData.length; i++) {
+            let y = vCanvas.height/2 + (graphData[i].vx * (vCanvas.height / 3.5)); 
+            if (i === 0) vCtx.moveTo(i, y); else vCtx.lineTo(i, y);
         }
+        vCtx.strokeStyle = '#10b981'; vCtx.lineWidth = 2; vCtx.stroke();
+
+        // Təcil Qrafiki (Kosinusoid)
+        aCtx.beginPath();
+        for (let i = 0; i < graphData.length; i++) {
+            let y = aCanvas.height/2 + (graphData[i].ax * (aCanvas.height / 32)); 
+            if (i === 0) aCtx.moveTo(i, y); else aCtx.lineTo(i, y);
+        }
+        aCtx.strokeStyle = '#3b82f6'; aCtx.lineWidth = 2; aCtx.stroke();
+    }
+
+    document.getElementById('r1Input').oninput = (e) => {
+        r1 = parseInt(e.target.value);
+        document.getElementById('r1Val').innerText = `${(r1/100).toFixed(2)} m`;
+    };
+    document.getElementById('r2Input').oninput = (e) => {
+        r2 = parseInt(e.target.value);
+        document.getElementById('r2Val').innerText = `${(r2/100).toFixed(2)} m`;
+    };
+    document.getElementById('n1Input').oninput = (e) => {
+        n1 = parseFloat(e.target.value);
+        document.getElementById('n1Val').innerText = `${n1.toFixed(1)} Hz`;
     };
 
-    // Simulyasiyanı başlat
-    draw();
+    updateAndDraw();
 </script>
 </body>
 </html>
