@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <title>Fizika - Çevrə üzrə Hərəkət</title>
+    <style>
+        body { font-family: sans-serif; background: #f0f2f5; display: flex; flex-direction: column; align-items: center; }
+        .canvas-container { background: white; border-radius: 20px; padding: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); margin-top: 20px; }
+        canvas { border: 1px solid #ddd; border-radius: 10px; }
+        .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; width: 600px; background: white; padding: 20px; border-radius: 15px; }
+        .data-panel { font-weight: bold; color: #2563eb; margin: 10px; font-size: 1.1em; }
+        h2 { color: #1e293b; }
+        .formula { font-style: italic; color: #64748b; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+
+    <h2>Çevrə Üzrə Bərabərsürətli Hərəkət</h2>
+
+    <div class="canvas-container">
+        <canvas id="circleCanvas" width="500" height="400"></canvas>
+    </div>
+
+    <div class="data-panel" id="stats">
+        Xətti sürət (v): 0 m/san | Təcil (a): 0 m/san²
+    </div>
+
+    <div class="controls">
+        <div>
+            <label>Radius (r): <span id="rVal">100</span></label><br>
+            <input type="range" id="radiusInput" min="20" max="150" value="100">
+            <p class="formula">r artdıqca v və a artır (n=const)</p>
+        </div>
+        <div>
+            <label>Tezlik (n): <span id="nVal">1</span> Hz</label><br>
+            <input type="range" id="freqInput" min="0.1" max="5" step="0.1" value="1">
+            <p class="formula">v = 2πrn | a = 4π²n²r</p>
+        </div>
+    </div>
+
+<script>
+    const canvas = document.getElementById('circleCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    let angle = 0;
+    let r = 100;
+    let n = 1; // tezlik
+
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2;
+
+        // Trayektoriyanı çək
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, r, 0, Math.PI * 2);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.stroke();
+
+        // Cismin mövqeyi
+        let x = centerX + r * Math.cos(angle);
+        let y = centerY + r * Math.sin(angle);
+
+        // Cismi çək (Maddi nöqtə)
+        ctx.beginPath();
+        ctx.arc(x, y, 10, 0, Math.PI * 2);
+        ctx.fillStyle = '#ef4444';
+        ctx.fill();
+
+        // Xətti sürət vektoru (v) - Toxunan istiqamətdə
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x - 50 * Math.sin(angle), y + 50 * Math.cos(angle));
+        ctx.strokeStyle = '#22c55e';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.fillText("v", x - 60 * Math.sin(angle), y + 60 * Math.cos(angle));
+
+        // Mərkəzəqaçma təcili vektoru (a) - Mərkəzə doğru
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x - (x - centerX)*0.5, y - (y - centerY)*0.5);
+        ctx.strokeStyle = '#2563eb';
+        ctx.stroke();
+        ctx.fillText("a", x - (x - centerX)*0.3, y - (y - centerY)*0.3);
+
+        // Hesablamalar (Şəkildəki düsturlarla)
+        // v = 2 * PI * r * n
+        // a = v^2 / r
+        let v = 2 * Math.PI * (r/100) * n; 
+        let a = (v * v) / (r/100);
+
+        document.getElementById('stats').innerText = 
+            `Xətti sürət (v): ${v.toFixed(2)} m/san | Mərkəzəqaçma təcili (a): ${a.toFixed(2)} m/san²`;
+
+        // Bucaq sürəti: omega = 2 * PI * n
+        angle += (2 * Math.PI * n) / 60; 
+
+        requestAnimationFrame(draw);
+    }
+
+    document.getElementById('radiusInput').oninput = (e) => {
+        r = parseInt(e.target.value);
+        document.getElementById('rVal').innerText = r;
+    };
+
+    document.getElementById('freqInput').oninput = (e) => {
+        n = parseFloat(e.target.value);
+        document.getElementById('nVal').innerText = n;
+    };
+
+    draw();
+</script>
+</body>
+</html>
