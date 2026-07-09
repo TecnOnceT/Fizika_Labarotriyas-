@@ -1,41 +1,226 @@
 <!DOCTYPE html>
-
 <html lang="az">
 <head>
     <meta charset="UTF-8">
-    <title>Fizika - Çevrə üzrə Hərəkət</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fizika - Çevrə üzrə Hərəkət Simulyasiyası</title>
     <style>
-        body { font-family: sans-serif; background: #f0f2f5; display: flex; flex-direction: column; align-items: center; }
-        .canvas-container { background: white; border-radius: 20px; padding: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); margin-top: 20px; }
-        canvas { border: 1px solid #ddd; border-radius: 10px; }
-        .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; width: 600px; background: white; padding: 20px; border-radius: 15px; }
-        .data-panel { font-weight: bold; color: #2563eb; margin: 10px; font-size: 1.1em; }
-        h2 { color: #1e293b; }
-        .formula { font-style: italic; color: #64748b; font-size: 0.9em; }
+        :root {
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --primary: #2563eb;
+            --v-color: #10b981;
+            --a-color: #3b82f6;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: var(--bg-main);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        h2 {
+            margin-bottom: 24px;
+            color: var(--text-main);
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .main-container {
+            display: flex;
+            gap: 30px;
+            max-width: 1000px;
+            width: 100%;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .canvas-container {
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        canvas {
+            background: #fafafa;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .sidebar {
+            width: 360px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .control-group {
+            margin-bottom: 18px;
+        }
+
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .val-badge {
+            background: #eff6ff;
+            color: var(--primary);
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            appearance: none;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .formula {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin: 6px 0 0 0;
+            font-style: italic;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .stat-box {
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #f1f5f9;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn.paused {
+            background: #64748b;
+        }
     </style>
 </head>
 <body>
 
     <h2>Çevrə Üzrə Bərabərsürətli Hərəkət</h2>
 
-    <div class="canvas-container">
-        <canvas id="circleCanvas" width="500" height="400"></canvas>
-    </div>
-
-    <div class="data-panel" id="stats">
-        Xətti sürət (v): 0 m/san | Təcil (a): 0 m/san²
-    </div>
-
-    <div class="controls">
-        <div>
-            <label>Radius (r): <span id="rVal">100</span></label><br>
-            <input type="range" id="radiusInput" min="20" max="150" value="100">
-            <p class="formula">r artdıqca v və a artır (n=const)</p>
+    <div class="main-container">
+        <div class="canvas-container">
+            <canvas id="circleCanvas" width="450" height="450"></canvas>
         </div>
-        <div>
-            <label>Tezlik (n): <span id="nVal">1</span> Hz</label><br>
-            <input type="range" id="freqInput" min="0.1" max="5" step="0.1" value="1">
-            <p class="formula">v = 2πrn | a = 4π²n²r</p>
+
+        <div class="sidebar">
+            <div class="card">
+                <div class="stats-grid">
+                    <div class="stat-box" style="border-left: 4px solid var(--v-color);">
+                        <div class="stat-label">Xətti Sürət (v)</div>
+                        <div class="stat-value" id="vStat">0.00 m/s</div>
+                    </div>
+                    <div class="stat-box" style="border-left: 4px solid var(--a-color);">
+                        <div class="stat-label">Mərkəzəqaçma Təcili (a)</div>
+                        <div class="stat-value" id="aStat">0.00 m/s²</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Bucaq Sürəti (ω)</div>
+                        <div class="stat-value" id="wStat">0.00 rad/s</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Period (T)</div>
+                        <div class="stat-value" id="tStat">0.00 s</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="control-group">
+                    <label>Radius (r) <span class="val-badge" id="rVal">1.00 m</span></label>
+                    <input type="range" id="radiusInput" min="40" max="180" value="110">
+                    <p class="formula">Trayektoriya radiusu</p>
+                </div>
+                
+                <div class="control-group">
+                    <label>Tezlik (n) <span class="val-badge" id="nVal">1.0 Hz</span></label>
+                    <input type="range" id="freqInput" min="0.2" max="4" step="0.1" value="1">
+                    <p class="formula">v = 2πrn | a = ω²r</p>
+                </div>
+
+                <button class="btn" id="playPauseBtn">Durdur</button>
+            </div>
         </div>
     </div>
 
@@ -44,8 +229,31 @@
     const ctx = canvas.getContext('2d');
     
     let angle = 0;
-    let r = 100;
-    let n = 1; // tezlik
+    let r = 110;
+    let n = 1; 
+    let isRunning = true;
+
+    // Ox çəkmək üçün köməkçi funksiya (Vektörlər üçün)
+    function drawArrow(fromx, fromy, tox, toy, color, lineWidth = 2) {
+        const headlen = 10; // Oxun başlığının ölçüsü
+        const dx = tox - fromx;
+        const dy = toy - fromy;
+        const angle = Math.atan2(dy, dx);
+        
+        ctx.beginPath();
+        ctx.moveTo(fromx, fromy);
+        ctx.lineTo(tox, toy);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.stroke();
+        
+        ctx.beginPath();
+        ctx.moveTo(tox, toy);
+        ctx.lineTo(tox - headlen * Math.cos(angle - Math.PI / 6), toy - headlen * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(tox - headlen * Math.cos(angle + Math.PI / 6), toy - headlen * Math.sin(angle + Math.PI / 6));
+        ctx.fillStyle = color;
+        ctx.fill();
+    }
 
     function draw() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -53,64 +261,96 @@
         const centerX = canvas.width / 2;
         const centerY = canvas.height / 2;
 
-        // Trayektoriyanı çək
+        // Çevrə mərkəzindəki nöqtə
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fill();
+
+        // Trayektoriya (Çevrə)
         ctx.beginPath();
         ctx.arc(centerX, centerY, r, 0, Math.PI * 2);
-        ctx.strokeStyle = '#cbd5e1';
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]); // Kəsik-kəsik xətlər daha peşəkar göstərir
         ctx.stroke();
+        ctx.setLineDash([]); // Digər xətlər düz qalsın
 
-        // Cismin mövqeyi
+        // Cismin mövqeyi koordinatları
         let x = centerX + r * Math.cos(angle);
         let y = centerY + r * Math.sin(angle);
 
-        // Cismi çək (Maddi nöqtə)
+        // Hesablamalar (Metrik sistemə uyğunlaşdırma: r/100 metr kimi götürülür)
+        let rMetr = r / 100;
+        let v = 2 * Math.PI * rMetr * n;
+        let a = (v * v) / rMetr;
+        let omega = 2 * Math.PI * n;
+        let T = 1 / n;
+
+        // Canlı göstəriciləri yenilə
+        document.getElementById('vStat').innerText = `${v.toFixed(2)} m/s`;
+        document.getElementById('aStat').innerText = `${a.toFixed(2)} m/s²`;
+        document.getElementById('wStat').innerText = `${omega.toFixed(2)} rad/s`;
+        document.getElementById('tStat').innerText = `${T.toFixed(2)} s`;
+
+        // Xətti Sürət Vektoru (v) - Toxunan istiqamətdə (Yaşıl)
+        let vLength = 50 + (v * 5); // Görünüş xatirinə miqyaslama
+        let vx = x - vLength * Math.sin(angle);
+        let vy = y + vLength * Math.cos(angle);
+        drawArrow(x, y, vx, vy, '#10b981', 3);
+        ctx.font = 'bold 14px sans-serif';
+        ctx.fillStyle = '#10b981';
+        ctx.fillText("v", vx - 5, vy - 10);
+
+        // Mərkəzəqaçma Təcili Vektoru (a) - Mərkəzə doğru (Göy)
+        let ax = x - (x - centerX) * 0.6;
+        let ay = y - (y - centerY) * 0.6;
+        drawArrow(x, y, ax, ay, '#3b82f6', 3);
+        ctx.fillStyle = '#3b82f6';
+        ctx.fillText("a", ax - 15, ay + 15);
+
+        // Cismin özü (Maddi nöqtə - Qırmızı)
         ctx.beginPath();
-        ctx.arc(x, y, 10, 0, Math.PI * 2);
+        ctx.arc(x, y, 12, 0, Math.PI * 2);
         ctx.fillStyle = '#ef4444';
+        ctx.shadowColor = 'rgba(239, 68, 68, 0.4)';
+        ctx.shadowBlur = 10;
         ctx.fill();
+        ctx.shadowBlur = 0; // Digər elementlərə kölgə düşməsin
 
-        // Xətti sürət vektoru (v) - Toxunan istiqamətdə
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(x - 50 * Math.sin(angle), y + 50 * Math.cos(angle));
-        ctx.strokeStyle = '#22c55e';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        ctx.fillText("v", x - 60 * Math.sin(angle), y + 60 * Math.cos(angle));
-
-        // Mərkəzəqaçma təcili vektoru (a) - Mərkəzə doğru
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(x - (x - centerX)*0.5, y - (y - centerY)*0.5);
-        ctx.strokeStyle = '#2563eb';
-        ctx.stroke();
-        ctx.fillText("a", x - (x - centerX)*0.3, y - (y - centerY)*0.3);
-
-        // Hesablamalar (Şəkildəki düsturlarla)
-        // v = 2 * PI * r * n
-        // a = v^2 / r
-        let v = 2 * Math.PI * (r/100) * n; 
-        let a = (v * v) / (r/100);
-
-        document.getElementById('stats').innerText = 
-            `Xətti sürət (v): ${v.toFixed(2)} m/san | Mərkəzəqaçma təcili (a): ${a.toFixed(2)} m/san²`;
-
-        // Bucaq sürəti: omega = 2 * PI * n
-        angle += (2 * Math.PI * n) / 60; 
+        // Əgər simulyasiya aktivdirsə bucağı artır
+        if (isRunning) {
+            // Real zamana uyğun dönmə sürəti (60 FPS üçün təxmini hesablama)
+            angle += (2 * Math.PI * n) / 60;
+        }
 
         requestAnimationFrame(draw);
     }
 
+    // Event Listeners (Giriş elementlərinin idarəsi)
     document.getElementById('radiusInput').oninput = (e) => {
         r = parseInt(e.target.value);
-        document.getElementById('rVal').innerText = r;
+        document.getElementById('rVal').innerText = `${(r/100).toFixed(2)} m`;
     };
 
     document.getElementById('freqInput').oninput = (e) => {
         n = parseFloat(e.target.value);
-        document.getElementById('nVal').innerText = n;
+        document.getElementById('nVal').innerText = `${n.toFixed(1)} Hz`;
     };
 
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    playPauseBtn.onclick = () => {
+        isRunning = !isRunning;
+        if (isRunning) {
+            playPauseBtn.innerText = "Durdur";
+            playPauseBtn.classList.remove('paused');
+        } else {
+            playPauseBtn.innerText = "Başlat";
+            playPauseBtn.classList.add('paused');
+        }
+    };
+
+    // Simulyasiyanı başlat
     draw();
 </script>
 </body>
